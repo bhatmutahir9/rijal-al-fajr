@@ -472,7 +472,7 @@ export default function Register() {
 
             <div className="mt-6 flex justify-center items-center gap-2 text-[10px] text-slate-400">
               <LockKeyhole size={13} />
-              <span>Secure member registration</span>
+              <span>Developed by Mutahir Showket</span>
             </div>
 
           </div>

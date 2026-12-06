@@ -376,7 +376,7 @@ export default function Login() {
             {/* Security footer */}
             <div className="mt-7 sm:mt-9 flex justify-center items-center gap-2 text-[10px] text-slate-400 text-center">
               <LockKeyhole size={13} className="shrink-0" />
-              <span>Secure member access</span>
+              <span>Developed by Mutahir Showket</span>
             </div>
 
           </div>

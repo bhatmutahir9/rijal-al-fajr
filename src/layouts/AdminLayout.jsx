@@ -355,7 +355,7 @@ export default function AdminLayout() {
 
         {/* Footer */}
         <footer className="px-4 pb-6 pt-2 text-center text-[10px] text-gray-400 sm:px-6 lg:px-8">
-          © {new Date().getFullYear()} Rijal Al Fajr. All rights reserved.
+          © {new Date().getFullYear()} Rijal Al Fajr. Developed and Designed by Mutahir Showket.
         </footer>
       </div>
     </div>
