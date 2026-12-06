@@ -1,0 +1,290 @@
+
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  background: #ffffff;
+}
+
+/* BRANDING PANEL */
+
+.auth-brand {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  background: #101e35;
+  color: #ffffff;
+  padding: 46px 9%;
+}
+
+.brand-content {
+  position: relative;
+  z-index: 2;
+  min-height: calc(100vh - 92px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: #ffffff;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.brand-emblem {
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(220, 184, 111, 0.6);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #dfbb79;
+}
+
+.brand-logo h1 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.brand-logo span {
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c3cbd8;
+}
+
+.brand-message {
+  max-width: 490px;
+  margin: 65px 0;
+}
+
+.brand-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #dfbb79;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.eyebrow-line {
+  width: 30px;
+  height: 1px;
+  background: #dfbb79;
+}
+
+.brand-message h2 {
+  font-size: clamp(38px, 4.4vw, 62px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+  margin: 27px 0;
+  font-weight: 700;
+}
+
+.brand-message h2 span {
+  color: #dfbb79;
+}
+
+.brand-message p {
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #b8c2d0;
+}
+
+.brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  margin-top: 42px;
+}
+
+.brand-features div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #e2c58f;
+}
+
+.brand-features span {
+  color: #e1e7ef;
+  font-size: 13px;
+}
+
+.brand-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding-top: 24px;
+  color: #a9b4c4;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.brand-decoration {
+  position: absolute;
+  border: 1px solid rgba(220, 184, 111, 0.09);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.decoration-one {
+  width: 450px;
+  height: 450px;
+  right: -220px;
+  top: 12%;
+}
+
+.decoration-two {
+  width: 330px;
+  height: 330px;
+  right: -160px;
+  top: 20%;
+}
+
+/* RIGHT PANEL */
+
+.auth-main {
+  min-height: 100vh;
+  padding: 35px 7%;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.auth-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.auth-topbar-text {
+  color: #8993a3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.portal-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #526176;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.portal-link:hover {
+  color: #b48a47;
+}
+
+.auth-content {
+  flex: 1;
+  width: 100%;
+  max-width: 440px;
+  margin: 55px auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #9ba3af;
+  font-size: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .auth-layout {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+
+  .auth-brand {
+    padding: 35px 7%;
+  }
+
+  .auth-main {
+    padding: 30px 6%;
+  }
+
+  .brand-message h2 {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 650px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand {
+    min-height: auto;
+    padding: 25px 7%;
+  }
+
+  .brand-content {
+    min-height: auto;
+  }
+
+  .brand-logo h1 {
+    font-size: 15px;
+  }
+
+  .brand-message {
+    margin: 40px 0 30px;
+  }
+
+  .brand-message h2 {
+    font-size: 38px;
+    margin: 18px 0;
+  }
+
+  .brand-message p {
+    font-size: 13px;
+  }
+
+  .brand-features {
+    margin-top: 25px;
+    gap: 13px;
+  }
+
+  .brand-footer {
+    margin-top: 30px;
+    padding-top: 17px;
+  }
+
+  .auth-main {
+    min-height: 650px;
+    padding: 25px 7%;
+  }
+
+  .auth-content {
+    margin: 45px auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-message h2 {
+    font-size: 32px;
+  }
+
+  .brand-footer {
+    font-size: 8px;
+  }
+
+  .auth-footer {
+    font-size: 9px;
+  }
+}
