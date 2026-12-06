@@ -17,44 +17,44 @@ function AuthLayout() {
 
             <div>
               <h1>RIJAL AL FAJR</h1>
-              <span>MEMBERSHIP MANAGEMENT</span>
+              <span>COMMUNITY & MEMBERSHIP</span>
             </div>
           </Link>
 
           <div className="brand-message">
             <span className="brand-eyebrow">
               <span className="eyebrow-line" />
-              WELCOME TO RIJAL AL FAJR
+              UNITED IN FAITH AND PURPOSE
             </span>
 
             <h2>
-              Together we build.
+              Strengthened by faith.
               <br />
-              <span>Together we grow.</span>
+              <span>United through service.</span>
             </h2>
 
             <p>
-              A dedicated platform for our community to stay
-              connected, manage attendance and strengthen
-              our collective journey.
+              A community built upon Islamic values, brotherhood
+              and responsibility. Stay connected, participate
+              together and serve with sincerity.
             </p>
 
             <div className="brand-features">
               <div>
                 <ShieldCheck size={19} />
-                <span>Secure Member Access</span>
+                <span>Trust, Responsibility & Amanah</span>
               </div>
 
               <div>
                 <Users size={19} />
-                <span>Community Management</span>
+                <span>Brotherhood & Community Service</span>
               </div>
             </div>
           </div>
 
           <div className="brand-footer">
             <span>RIJAL AL FAJR</span>
-            <span>ESTABLISHED FOR COMMUNITY</span>
+            <span>UNITED IN BROTHERHOOD</span>
           </div>
         </div>
 
@@ -70,7 +70,7 @@ function AuthLayout() {
           </span>
 
           <Link to="/login" className="portal-link">
-            Official Portal
+            Amanah Portal
             <ArrowUpRight size={15} />
           </Link>
         </div>
@@ -81,7 +81,7 @@ function AuthLayout() {
 
         <footer className="auth-footer">
           <span>© {new Date().getFullYear()} Rijal Al Fajr</span>
-          <span>Secure & Private Access</span>
+          <span>Trust • Brotherhood • Service</span>
         </footer>
       </section>
     </main>

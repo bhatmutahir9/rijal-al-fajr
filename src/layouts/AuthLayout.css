@@ -12,7 +12,7 @@
   position: relative;
   overflow: hidden;
   min-height: 100vh;
-  background: #101e35;
+  background: #123D2A;
   color: #ffffff;
   padding: 46px 9%;
 }
@@ -38,11 +38,11 @@
 .brand-emblem {
   width: 54px;
   height: 54px;
-  border: 1px solid rgba(220, 184, 111, 0.6);
+  border: 1px solid rgba(214, 181, 109, 0.65);
   border-radius: 14px;
   display: grid;
   place-items: center;
-  color: #dfbb79;
+  color: #D6B56D;
 }
 
 .brand-logo h1 {
@@ -56,7 +56,7 @@
   margin-top: 5px;
   font-size: 9px;
   letter-spacing: 2px;
-  color: #c3cbd8;
+  color: #c5d3ca;
 }
 
 .brand-message {
@@ -68,7 +68,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #dfbb79;
+  color: #D6B56D;
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 700;
@@ -77,7 +77,7 @@
 .eyebrow-line {
   width: 30px;
   height: 1px;
-  background: #dfbb79;
+  background: #D6B56D;
 }
 
 .brand-message h2 {
@@ -89,14 +89,14 @@
 }
 
 .brand-message h2 span {
-  color: #dfbb79;
+  color: #D6B56D;
 }
 
 .brand-message p {
   max-width: 420px;
   font-size: 14px;
   line-height: 1.9;
-  color: #b8c2d0;
+  color: #c5d3ca;
 }
 
 .brand-features {
@@ -110,11 +110,11 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  color: #e2c58f;
+  color: #D6B56D;
 }
 
 .brand-features span {
-  color: #e1e7ef;
+  color: #e1eae4;
   font-size: 13px;
 }
 
@@ -124,14 +124,14 @@
   gap: 12px;
   border-top: 1px solid rgba(255,255,255,0.12);
   padding-top: 24px;
-  color: #a9b4c4;
+  color: #b8c9bd;
   font-size: 9px;
   letter-spacing: 1.5px;
 }
 
 .brand-decoration {
   position: absolute;
-  border: 1px solid rgba(220, 184, 111, 0.09);
+  border: 1px solid rgba(214, 181, 109, 0.12);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -167,7 +167,7 @@
 }
 
 .auth-topbar-text {
-  color: #8993a3;
+  color: #89988e;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -177,13 +177,13 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #526176;
+  color: #52665a;
   font-size: 12px;
   text-decoration: none;
 }
 
 .portal-link:hover {
-  color: #b48a47;
+  color: #A17A35;
 }
 
 .auth-content {
@@ -200,7 +200,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #9ba3af;
+  color: #9ba89f;
   font-size: 10px;
 }
 

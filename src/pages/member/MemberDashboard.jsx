@@ -1,13 +1,11 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
   ShieldCheck,
   CalendarDays,
   Clock3,
   CheckCircle2,
   XCircle,
-  LogOut,
   RefreshCw,
   UserRound,
   AlertCircle,
@@ -23,7 +21,7 @@ import {
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/useAuth'
 
-const MAX_FILE_SIZE = 2 * 1024 * 1024
+const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 const ALLOWED_TYPES = [
   'application/pdf',
@@ -70,23 +68,19 @@ const statusStyles = {
   rejected: 'bg-red-50 text-red-700 ring-red-200',
 }
 
-function StatCard({ title, value, icon: Icon, description }) {
+function StatCard({ title, value, icon: Icon }) {
   return (
-    <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-xs font-medium text-gray-500">{title}</p>
-          <h3 className="mt-3 text-3xl font-bold tracking-tight text-[#123D2A]">
-            {value}
-          </h3>
-        </div>
-
-        <div className="flex size-12 items-center justify-center rounded-xl border border-[#D6B56D]/30 bg-[#D6B56D]/10 text-[#A17A35]">
-          <Icon size={21} />
-        </div>
+    <div className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-5">
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-gray-500">{title}</p>
+        <p className="mt-2 text-2xl font-bold tracking-tight text-[#123D2A] sm:text-3xl">
+          {value}
+        </p>
       </div>
 
-      <p className="mt-3 text-xs text-gray-400">{description}</p>
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D6B56D]/15 text-[#A17A35] sm:size-11">
+        <Icon size={20} />
+      </div>
     </div>
   )
 }
@@ -99,7 +93,7 @@ function validateProofFile(file) {
   }
 
   if (file.size === 0 || file.size > MAX_FILE_SIZE) {
-    return 'The selected file must be between 1 byte and 2 MB.'
+    return 'The selected file must be between 1 byte and 5 MB.'
   }
 
   return ''
@@ -113,25 +107,57 @@ function createStorageFilename(file, attendanceDate) {
   return `${attendanceDate}-${crypto.randomUUID()}-${safeFilename}`
 }
 
+function Message({ type, message, onClose }) {
+  if (!message) return null
+
+  const isError = type === 'error'
+
+  return (
+    <div
+      role={isError ? 'alert' : 'status'}
+      className={`flex items-start gap-3 rounded-xl border p-3 text-sm ${
+        isError
+          ? 'border-red-200 bg-red-50 text-red-700'
+          : 'border-green-200 bg-green-50 text-green-800'
+      }`}
+    >
+      {isError ? (
+        <AlertCircle size={18} className="mt-0.5 shrink-0" />
+      ) : (
+        <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+      )}
+
+      <p className="min-w-0 flex-1 break-words">{message}</p>
+
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Dismiss message"
+        className="shrink-0 rounded-lg p-1 transition hover:bg-black/5"
+      >
+        <X size={16} />
+      </button>
+    </div>
+  )
+}
+
 export default function MemberDashboard() {
-  const { user, profile, signOut } = useAuth()
-  const navigate = useNavigate()
+  const { user, profile } = useAuth()
 
   const [attendance, setAttendance] = useState([])
   const [loading, setLoading] = useState(true)
   const [refreshKey, setRefreshKey] = useState(0)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const [signingOut, setSigningOut] = useState(false)
 
-  // New attendance form.
+  // New attendance form
   const [attendanceDate, setAttendanceDate] = useState(getLocalDate())
   const [selectedFile, setSelectedFile] = useState(null)
   const [memberNote, setMemberNote] = useState('')
   const [fileInputKey, setFileInputKey] = useState(0)
   const [submitting, setSubmitting] = useState(false)
 
-  // Rejected attendance resubmission forms.
+  // Rejected attendance resubmission forms
   const [resubmissionResponses, setResubmissionResponses] = useState({})
   const [resubmissionFiles, setResubmissionFiles] = useState({})
   const [resubmissionFileKeys, setResubmissionFileKeys] = useState({})
@@ -139,7 +165,7 @@ export default function MemberDashboard() {
 
   const isLoading = Boolean(user?.id) && loading
 
-  // Load attendance records.
+  // Load attendance records
   useEffect(() => {
     let active = true
 
@@ -259,7 +285,7 @@ export default function MemberDashboard() {
     }))
   }
 
-  // Submit a new attendance record.
+  // Submit a new attendance record
   const handleAttendanceSubmit = async (event) => {
     event.preventDefault()
 
@@ -308,7 +334,6 @@ export default function MemberDashboard() {
     let uploadedPath = null
 
     try {
-      // Check whether a record already exists for this date.
       const { data: existingRecord, error: checkError } = await supabase
         .from('attendance')
         .select('id')
@@ -392,7 +417,7 @@ export default function MemberDashboard() {
     }
   }
 
-  // Resubmit an attendance record previously rejected by an administrator.
+  // Resubmit an attendance record previously rejected by an administrator
   const handleResubmission = async (event, item) => {
     event.preventDefault()
 
@@ -465,8 +490,6 @@ export default function MemberDashboard() {
 
       uploadedPath = objectPath
 
-      // The database function checks ownership, active account,
-      // rejected status, and all replacement proof metadata.
       const { data, error: rpcError } = await supabase.rpc(
         'resubmit_attendance',
         {
@@ -523,23 +546,6 @@ export default function MemberDashboard() {
     }
   }
 
-  const handleSignOut = async () => {
-    if (signingOut) return
-
-    setSigningOut(true)
-
-    try {
-      const { error: logoutError } = await signOut()
-
-      if (logoutError) throw logoutError
-
-      navigate('/login', { replace: true })
-    } catch (err) {
-      setError(err.message || 'Unable to sign out.')
-      setSigningOut(false)
-    }
-  }
-
   const stats = {
     total: attendance.length,
     pending: attendance.filter((item) => item.status === 'pending').length,
@@ -555,22 +561,21 @@ export default function MemberDashboard() {
   )
 
   return (
-    <div className="space-y-7">
-      {/* Page heading */}
-      <section className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-gray-400">
-            <span>Rijal Al Fajr</span>
-            <ChevronRight size={12} />
-            <span className="font-semibold text-[#A17A35]">Dashboard</span>
-          </div>
+    <div className="mx-auto w-full max-w-[1400px] space-y-5 sm:space-y-6">
 
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#123D2A] sm:text-3xl">
-            Member Dashboard
+      {/* Page heading */}
+      <section className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium text-gray-400">
+            Rijal Al Fajr <ChevronRight size={12} className="mx-1 inline" /> Dashboard
+          </p>
+
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#123D2A] sm:text-3xl">
+            Assalamu Alaikum, {firstName}
           </h1>
 
-          <p className="mt-2 text-sm text-gray-500">
-            Welcome back, {firstName}. Here's your account overview.
+          <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+            Your member dashboard
           </p>
         </div>
 
@@ -578,7 +583,7 @@ export default function MemberDashboard() {
           type="button"
           onClick={handleRefresh}
           disabled={isLoading || submitting || Boolean(resubmittingId)}
-          className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#123D2A] shadow-sm transition hover:border-[#D6B56D] hover:bg-[#D6B56D]/10 disabled:opacity-50"
+          className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-[#123D2A] shadow-sm transition hover:border-[#D6B56D] hover:bg-[#D6B56D]/10 disabled:opacity-50"
         >
           <RefreshCw
             size={15}
@@ -588,103 +593,107 @@ export default function MemberDashboard() {
         </button>
       </section>
 
-      {/* Welcome banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-[#123D2A] p-6 text-white shadow-sm sm:p-8">
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-[#E5C77F]">
-            <ShieldCheck size={16} />
-            MEMBER PORTAL
+      {/* Islamic reminder */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#123D2A] px-5 py-5 text-white shadow-sm sm:px-7 sm:py-6">
+        <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] text-[#E5C77F]">
+              <ShieldCheck size={15} />
+              UKHUWWAH
+            </div>
+
+            <p className="mt-3 text-lg font-semibold leading-relaxed sm:text-xl">
+              “The believers are but brothers.”
+            </p>
+
+            <p className="mt-1 text-xs text-green-100/70">
+              Surah Al-Hujurat · 49:10
+            </p>
           </div>
 
-          <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
-            Assalamu Alaikum, {firstName}
-          </h2>
-
-          <p className="mt-3 max-w-xl text-sm leading-6 text-green-50/70">
-            Welcome to your Rijal Al Fajr member workspace.
-            Keep track of your attendance and account activity.
-          </p>
-
-          <div className="mt-6 inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-[#D6B56D]/15 text-[#E5C77F]">
-              <UserRound size={18} />
-            </div>
-
-            <div>
-              <p className="text-[10px] text-green-50/60">
-                YOUR MEMBER CODE
-              </p>
-              <p className="mt-1 text-sm font-bold tracking-wider text-[#E5C77F]">
-                {profile?.member_code || 'Loading...'}
-              </p>
-            </div>
+          <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 sm:min-w-[170px]">
+            <p className="text-[10px] text-green-100/70">
+              YOUR MEMBER CODE
+            </p>
+            <p className="mt-1 text-lg font-bold tracking-wider text-[#E5C77F]">
+              {profile?.member_code || '—'}
+            </p>
           </div>
         </div>
-
-        <div className="pointer-events-none absolute -right-16 -top-28 size-80 rounded-full border-[35px] border-white/5" />
-        <div className="pointer-events-none absolute -bottom-40 right-32 size-72 rounded-full border-[30px] border-[#D6B56D]/10" />
       </section>
 
-      {/* Error message */}
-      {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">Something went wrong</p>
-            <p className="mt-1 break-words">{error}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setError('')}
-            aria-label="Dismiss error"
-            className="rounded-lg p-1 transition hover:bg-red-100"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+      {/* Feedback messages */}
+      <div className="space-y-3">
+        <Message
+          type="error"
+          message={error}
+          onClose={() => setError('')}
+        />
 
-      {/* Success message */}
-      {success && (
-        <div className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-          <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">Submission successful</p>
-            <p className="mt-1">{success}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSuccess('')}
-            aria-label="Dismiss success message"
-            className="rounded-lg p-1 transition hover:bg-green-100"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+        <Message
+          type="success"
+          message={success}
+          onClose={() => setSuccess('')}
+        />
+      </div>
 
-      {/* New attendance submission */}
+      {/* Attendance statistics */}
+      <section>
+        <div className="mb-3">
+          <h2 className="text-base font-bold text-[#123D2A]">
+            Attendance Overview
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatCard
+            title="Total Submissions"
+            value={isLoading ? '—' : stats.total}
+            icon={CalendarDays}
+          />
+
+          <StatCard
+            title="Pending"
+            value={isLoading ? '—' : stats.pending}
+            icon={Clock3}
+          />
+
+          <StatCard
+            title="Approved"
+            value={isLoading ? '—' : stats.approved}
+            icon={CheckCircle2}
+          />
+
+          <StatCard
+            title="Rejected"
+            value={isLoading ? '—' : stats.rejected}
+            icon={XCircle}
+          />
+        </div>
+      </section>
+
+      {/* Submit attendance */}
       <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-5 sm:px-6">
+        <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4 sm:px-6">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D6B56D]/15 text-[#A17A35]">
+            <Upload size={19} />
+          </div>
+
           <div>
             <h2 className="text-base font-bold text-[#123D2A]">
               Submit Attendance
             </h2>
-            <p className="mt-1 text-xs text-gray-400">
-              Submit your attendance date, explanation and supporting proof
+            <p className="mt-0.5 text-xs text-gray-400">
+              Select date and upload proof
             </p>
-          </div>
-
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D6B56D]/10 text-[#A17A35]">
-            <Upload size={19} />
           </div>
         </div>
 
         <form
           onSubmit={handleAttendanceSubmit}
-          className="space-y-5 p-5 sm:p-6"
+          className="space-y-4 p-4 sm:p-6"
         >
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="attendance-date"
@@ -705,29 +714,21 @@ export default function MemberDashboard() {
                 }}
                 disabled={submitting}
                 required
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#A17A35] focus:ring-2 focus:ring-[#D6B56D]/20 disabled:bg-gray-50"
+                className="min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-[#A17A35] focus:ring-2 focus:ring-[#D6B56D]/20 disabled:bg-gray-50"
               />
-
-              <p className="mt-2 text-[11px] text-gray-400">
-                Future dates cannot be submitted.
-              </p>
             </div>
 
             <div>
               <label className="mb-2 block text-xs font-semibold text-gray-600">
-                Submission Status
+                Review Status
               </label>
 
-              <div className="flex min-h-[46px] items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <div className="flex min-h-11 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
                 <Clock3 size={16} className="text-[#A17A35]" />
                 <span className="text-xs font-semibold text-[#A17A35]">
                   Pending admin review
                 </span>
               </div>
-
-              <p className="mt-2 text-[11px] text-gray-400">
-                All new submissions require administrator approval.
-              </p>
             </div>
           </div>
 
@@ -736,10 +737,7 @@ export default function MemberDashboard() {
               htmlFor="member-note"
               className="mb-2 block text-xs font-semibold text-gray-600"
             >
-              Explanation / Additional Details
-              <span className="ml-2 font-normal text-gray-400">
-                Optional
-              </span>
+              Note <span className="font-normal text-gray-400">(Optional)</span>
             </label>
 
             <textarea
@@ -747,14 +745,14 @@ export default function MemberDashboard() {
               value={memberNote}
               onChange={(event) => setMemberNote(event.target.value)}
               maxLength={2000}
-              rows={3}
+              rows={2}
               disabled={submitting}
-              placeholder="Explain if you were late, away from your usual location, or have any additional details for the administrator..."
-              className="w-full resize-y rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#A17A35] focus:ring-2 focus:ring-[#D6B56D]/20 disabled:bg-gray-50"
+              placeholder="Add any relevant details..."
+              className="w-full resize-y rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#A17A35] focus:ring-2 focus:ring-[#D6B56D]/20 disabled:bg-gray-50"
             />
 
-            <p className="mt-1 text-right text-[11px] text-gray-400">
-              {memberNote.length}/2000 characters
+            <p className="mt-1 text-right text-[10px] text-gray-400">
+              {memberNote.length}/2000
             </p>
           </div>
 
@@ -768,42 +766,40 @@ export default function MemberDashboard() {
 
             <label
               htmlFor="attendance-proof"
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-8 text-center transition ${
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed p-4 transition ${
                 selectedFile
                   ? 'border-[#A17A35]/50 bg-[#D6B56D]/5'
                   : 'border-gray-200 bg-gray-50/70 hover:border-[#D6B56D] hover:bg-[#D6B56D]/5'
               } ${submitting ? 'pointer-events-none opacity-60' : ''}`}
             >
-              <div className="flex size-12 items-center justify-center rounded-xl bg-white text-[#A17A35] shadow-sm">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#A17A35] shadow-sm">
+                {selectedFile ? <FileText size={20} /> : <Upload size={20} />}
+              </div>
+
+              <div className="min-w-0 flex-1">
                 {selectedFile ? (
-                  <FileText size={22} />
+                  <>
+                    <p className="break-all text-xs font-semibold text-[#123D2A]">
+                      {selectedFile.name}
+                    </p>
+                    <p className="mt-1 text-[11px] text-gray-400">
+                      {formatFileSize(selectedFile.size)} · File selected
+                    </p>
+                  </>
                 ) : (
-                  <Upload size={22} />
+                  <>
+                    <p className="text-xs font-semibold text-[#123D2A]">
+                      Choose proof file
+                    </p>
+                    <p className="mt-1 text-[11px] text-gray-400">
+                      PDF, JPG or PNG · Maximum 5 MB
+                    </p>
+                  </>
                 )}
               </div>
 
-              {selectedFile ? (
-                <>
-                  <p className="mt-4 max-w-full break-all text-sm font-semibold text-[#123D2A]">
-                    {selectedFile.name}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-400">
-                    {formatFileSize(selectedFile.size)}
-                  </p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#A17A35]">
-                    <Check size={14} />
-                    File selected
-                  </span>
-                </>
-              ) : (
-                <>
-                  <p className="mt-4 text-sm font-semibold text-[#123D2A]">
-                    Click to upload your proof
-                  </p>
-                  <p className="mt-1 text-xs text-gray-400">
-                    PDF, JPG or PNG · Maximum size 2 MB
-                  </p>
-                </>
+              {selectedFile && (
+                <Check size={17} className="shrink-0 text-green-700" />
               )}
             </label>
 
@@ -822,16 +818,15 @@ export default function MemberDashboard() {
             <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <p>
-                You already have an attendance submission for this date.
-                If it was rejected, use its resubmission section below.
+                Attendance already submitted for this date. Check your
+                existing record below.
               </p>
             </div>
           )}
 
-          <div className="flex flex-col justify-between gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center">
-            <p className="text-[11px] leading-5 text-gray-400">
-              Your proof is stored privately and can only be accessed by
-              authorized administrators.
+          <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[11px] text-gray-400">
+              Your proof is stored privately.
             </p>
 
             <button
@@ -844,7 +839,7 @@ export default function MemberDashboard() {
                 profile?.role !== 'member' ||
                 profile?.account_status !== 'active'
               }
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#123D2A] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#194F37] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#123D2A] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#194F37] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <>
@@ -862,99 +857,53 @@ export default function MemberDashboard() {
         </form>
       </section>
 
-      {/* Attendance statistics */}
-      <section>
-        <div className="mb-5">
-          <h2 className="text-lg font-bold text-[#123D2A]">
-            Attendance Overview
-          </h2>
-          <p className="mt-1 text-xs text-gray-400">
-            A summary of your attendance activity
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            title="Total Submissions"
-            value={isLoading ? '—' : stats.total}
-            icon={CalendarDays}
-            description="All your attendance records"
-          />
-
-          <StatCard
-            title="Pending Reviews"
-            value={isLoading ? '—' : stats.pending}
-            icon={Clock3}
-            description="Awaiting admin approval"
-          />
-
-          <StatCard
-            title="Approved"
-            value={isLoading ? '—' : stats.approved}
-            icon={CheckCircle2}
-            description="Successfully approved records"
-          />
-
-          <StatCard
-            title="Rejected"
-            value={isLoading ? '—' : stats.rejected}
-            icon={XCircle}
-            description="Records requiring attention"
-          />
-        </div>
-      </section>
-
-      {/* Recent attendance and resubmission */}
+      {/* Recent attendance */}
       <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-5 sm:px-6">
+        <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4 sm:px-6">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D6B56D]/15 text-[#A17A35]">
+            <CalendarDays size={19} />
+          </div>
+
           <div>
             <h2 className="text-base font-bold text-[#123D2A]">
               Recent Attendance
             </h2>
-            <p className="mt-1 text-xs text-gray-400">
-              View your submissions and respond to rejected attendance
+            <p className="mt-0.5 text-xs text-gray-400">
+              Your latest submissions and their status
             </p>
-          </div>
-
-          <div className="flex size-10 items-center justify-center rounded-xl bg-[#D6B56D]/10 text-[#A17A35]">
-            <CalendarDays size={19} />
           </div>
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center gap-3 py-14 text-sm text-gray-400">
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-400">
             <RefreshCw size={17} className="animate-spin" />
             Loading attendance...
           </div>
         ) : attendance.length === 0 ? (
-          <div className="px-5 py-14 text-center">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#F7F8F5] text-[#A17A35]">
-              <CalendarDays size={25} />
-            </div>
-
-            <h3 className="mt-4 text-sm font-bold text-[#123D2A]">
+          <div className="px-5 py-10 text-center">
+            <CalendarDays size={28} className="mx-auto text-[#A17A35]" />
+            <p className="mt-3 text-sm font-semibold text-[#123D2A]">
               No attendance records yet
-            </h3>
-
-            <p className="mt-2 text-xs text-gray-400">
-              Your attendance submissions will appear here.
+            </p>
+            <p className="mt-1 text-xs text-gray-400">
+              Your submissions will appear here.
             </p>
           </div>
         ) : (
           <div className="divide-y divide-gray-100">
             {attendance.slice(0, 5).map((item) => (
-              <div key={item.id} className="px-5 py-5 sm:px-6">
+              <div key={item.id} className="px-4 py-4 sm:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-[#D6B56D]/10 text-[#A17A35]">
-                      <CalendarDays size={18} />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#D6B56D]/10 text-[#A17A35]">
+                      <CalendarDays size={17} />
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#172019]">
                         {formatDate(item.attendance_date)}
                       </p>
-                      <p className="mt-1 text-[11px] text-gray-400">
+                      <p className="mt-0.5 text-[10px] text-gray-400">
                         Submitted {formatDate(item.submitted_at)}
                       </p>
                     </div>
@@ -971,37 +920,37 @@ export default function MemberDashboard() {
                 </div>
 
                 {item.member_note && (
-                  <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-3">
-                    <p className="flex items-center gap-2 text-[11px] font-bold text-gray-600">
+                  <div className="mt-3 rounded-lg bg-gray-50 p-3">
+                    <p className="flex items-center gap-2 text-[10px] font-bold text-gray-600">
                       <MessageSquare size={13} />
-                      Your explanation
+                      Your note
                     </p>
-                    <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-gray-600">
+                    <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-gray-600">
                       {item.member_note}
                     </p>
                   </div>
                 )}
 
                 {item.status === 'rejected' && (
-                  <div className="mt-4 space-y-4">
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+                  <div className="mt-3 space-y-3">
+                    <div className="rounded-xl border border-red-200 bg-red-50 p-3">
                       <p className="flex items-center gap-2 text-xs font-bold text-red-700">
                         <AlertCircle size={15} />
-                        Administrator's rejection reason
+                        Rejection reason
                       </p>
 
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-red-800">
+                      <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-red-800">
                         {item.rejection_reason ||
                           'No rejection reason was provided. Please contact an administrator.'}
                       </p>
                     </div>
 
                     {item.member_response && (
-                      <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+                      <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
                         <p className="text-xs font-bold text-blue-800">
                           Your previous response
                         </p>
-                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-blue-900">
+                        <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-blue-900">
                           {item.member_response}
                         </p>
                       </div>
@@ -1009,15 +958,14 @@ export default function MemberDashboard() {
 
                     <form
                       onSubmit={(event) => handleResubmission(event, item)}
-                      className="space-y-4 rounded-xl border border-[#D6B56D]/40 bg-[#D6B56D]/5 p-4"
+                      className="space-y-3 rounded-xl border border-[#D6B56D]/40 bg-[#D6B56D]/5 p-3 sm:p-4"
                     >
                       <div>
                         <h3 className="text-sm font-bold text-[#123D2A]">
                           Respond and Resubmit
                         </h3>
-                        <p className="mt-1 text-xs leading-5 text-gray-500">
-                          Explain your situation and upload corrected or
-                          additional proof for the administrator.
+                        <p className="mt-1 text-xs text-gray-500">
+                          Explain and upload corrected proof.
                         </p>
                       </div>
 
@@ -1026,7 +974,7 @@ export default function MemberDashboard() {
                           htmlFor={`response-${item.id}`}
                           className="mb-2 block text-xs font-semibold text-gray-700"
                         >
-                          Your response to the administrator
+                          Your response
                         </label>
 
                         <textarea
@@ -1039,16 +987,15 @@ export default function MemberDashboard() {
                             }))
                           }
                           maxLength={2000}
-                          rows={3}
+                          rows={2}
                           disabled={Boolean(resubmittingId)}
                           required
-                          placeholder="Write your response to the rejection reason..."
-                          className="w-full resize-y rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#A17A35] focus:ring-2 focus:ring-[#D6B56D]/20 disabled:bg-gray-50"
+                          placeholder="Write your response..."
+                          className="w-full resize-y rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#A17A35] focus:ring-2 focus:ring-[#D6B56D]/20 disabled:bg-gray-50"
                         />
 
-                        <p className="mt-1 text-right text-[11px] text-gray-400">
+                        <p className="mt-1 text-right text-[10px] text-gray-400">
                           {(resubmissionResponses[item.id] || '').length}/2000
-                          characters
                         </p>
                       </div>
 
@@ -1057,24 +1004,24 @@ export default function MemberDashboard() {
                           htmlFor={`replacement-proof-${item.id}`}
                           className="mb-2 block text-xs font-semibold text-gray-700"
                         >
-                          Replacement Attendance Proof
+                          Replacement Proof
                         </label>
 
                         <label
                           htmlFor={`replacement-proof-${item.id}`}
-                          className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-gray-200 bg-white p-4 transition hover:border-[#D6B56D]"
+                          className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-gray-200 bg-white p-3 transition hover:border-[#D6B56D]"
                         >
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#D6B56D]/10 text-[#A17A35]">
-                            <FileText size={19} />
+                          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#D6B56D]/10 text-[#A17A35]">
+                            <FileText size={18} />
                           </div>
 
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             {resubmissionFiles[item.id] ? (
                               <>
                                 <p className="break-all text-xs font-semibold text-[#123D2A]">
                                   {resubmissionFiles[item.id].name}
                                 </p>
-                                <p className="mt-1 text-[11px] text-gray-400">
+                                <p className="mt-1 text-[10px] text-gray-400">
                                   {formatFileSize(
                                     resubmissionFiles[item.id].size
                                   )}
@@ -1085,7 +1032,7 @@ export default function MemberDashboard() {
                                 <p className="text-xs font-semibold text-[#123D2A]">
                                   Choose replacement proof
                                 </p>
-                                <p className="mt-1 text-[11px] text-gray-400">
+                                <p className="mt-1 text-[10px] text-gray-400">
                                   PDF, JPG or PNG · Maximum 2 MB
                                 </p>
                               </>
@@ -1094,7 +1041,7 @@ export default function MemberDashboard() {
 
                           <Upload
                             size={17}
-                            className="ml-auto shrink-0 text-[#A17A35]"
+                            className="shrink-0 text-[#A17A35]"
                           />
                         </label>
 
@@ -1111,36 +1058,33 @@ export default function MemberDashboard() {
                         />
                       </div>
 
-                      <div className="flex flex-col justify-between gap-3 border-t border-[#D6B56D]/20 pt-4 sm:flex-row sm:items-center">
-                        <p className="text-[11px] leading-5 text-gray-500">
-                          Previous review details are retained in your
-                          attendance history.
-                        </p>
+                      <button
+                        type="submit"
+                        disabled={
+                          Boolean(resubmittingId) ||
+                          !resubmissionFiles[item.id] ||
+                          !(resubmissionResponses[item.id] || '').trim() ||
+                          profile?.role !== 'member' ||
+                          profile?.account_status !== 'active'
+                        }
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#123D2A] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#194F37] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                      >
+                        {resubmittingId === item.id ? (
+                          <>
+                            <RefreshCw size={15} className="animate-spin" />
+                            Resubmitting...
+                          </>
+                        ) : (
+                          <>
+                            <Send size={15} />
+                            Resubmit Attendance
+                          </>
+                        )}
+                      </button>
 
-                        <button
-                          type="submit"
-                          disabled={
-                            Boolean(resubmittingId) ||
-                            !resubmissionFiles[item.id] ||
-                            !(resubmissionResponses[item.id] || '').trim() ||
-                            profile?.role !== 'member' ||
-                            profile?.account_status !== 'active'
-                          }
-                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#123D2A] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#194F37] disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {resubmittingId === item.id ? (
-                            <>
-                              <RefreshCw size={15} className="animate-spin" />
-                              Resubmitting...
-                            </>
-                          ) : (
-                            <>
-                              <Send size={15} />
-                              Resubmit Attendance
-                            </>
-                          )}
-                        </button>
-                      </div>
+                      <p className="text-[10px] text-gray-400">
+                        Previous review details are retained.
+                      </p>
                     </form>
                   </div>
                 )}
@@ -1157,7 +1101,7 @@ export default function MemberDashboard() {
                 {item.status === 'approved' && (
                   <p className="mt-3 flex items-center gap-2 text-[11px] text-green-700">
                     <CheckCircle2 size={13} />
-                    Your attendance has been approved.
+                    Attendance approved
                   </p>
                 )}
               </div>
@@ -1166,9 +1110,9 @@ export default function MemberDashboard() {
         )}
 
         {attendance.length > 5 && !isLoading && (
-          <div className="border-t border-gray-100 px-5 py-4 text-center">
+          <div className="border-t border-gray-100 px-4 py-3 text-center">
             <p className="text-[11px] text-gray-400">
-              Showing your 5 most recent records
+              Showing 5 most recent records
             </p>
           </div>
         )}
@@ -1176,36 +1120,31 @@ export default function MemberDashboard() {
 
       {/* Account information */}
       <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-        <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-5 sm:px-6">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-[#D6B56D]/10 text-[#A17A35]">
-            <UserRound size={19} />
+        <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4 sm:px-6">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#D6B56D]/15 text-[#A17A35]">
+            <UserRound size={18} />
           </div>
 
-          <div>
-            <h2 className="text-base font-bold text-[#123D2A]">
-              Account Information
-            </h2>
-            <p className="mt-1 text-xs text-gray-400">
-              Your registered member details
-            </p>
-          </div>
+          <h2 className="text-base font-bold text-[#123D2A]">
+            Account Information
+          </h2>
         </div>
 
-        <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
-          <div>
+        <div className="grid gap-4 p-4 sm:grid-cols-2 sm:gap-5 sm:p-6">
+          <div className="min-w-0">
             <p className="text-[10px] font-semibold tracking-wider text-gray-400">
               FULL NAME
             </p>
-            <p className="mt-2 text-sm font-semibold text-[#172019]">
+            <p className="mt-1.5 break-words text-sm font-semibold text-[#172019]">
               {profile?.full_name || '—'}
             </p>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] font-semibold tracking-wider text-gray-400">
               EMAIL ADDRESS
             </p>
-            <p className="mt-2 break-all text-sm font-semibold text-[#172019]">
+            <p className="mt-1.5 break-all text-sm font-semibold text-[#172019]">
               {user?.email || '—'}
             </p>
           </div>
@@ -1214,7 +1153,7 @@ export default function MemberDashboard() {
             <p className="text-[10px] font-semibold tracking-wider text-gray-400">
               MEMBER CODE
             </p>
-            <p className="mt-2 text-sm font-semibold text-[#172019]">
+            <p className="mt-1.5 text-sm font-semibold text-[#172019]">
               {profile?.member_code || '—'}
             </p>
           </div>
@@ -1224,25 +1163,12 @@ export default function MemberDashboard() {
               ACCOUNT STATUS
             </p>
 
-            <span className="mt-2 inline-flex rounded-full bg-green-50 px-3 py-1.5 text-[10px] font-bold capitalize text-[#123D2A] ring-1 ring-green-200">
+            <span className="mt-1.5 inline-flex rounded-full bg-green-50 px-3 py-1.5 text-[10px] font-bold capitalize text-[#123D2A] ring-1 ring-green-200">
               {profile?.account_status || '—'}
             </span>
           </div>
         </div>
       </section>
-
-      {/* Sign out */}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={handleSignOut}
-          disabled={signingOut || submitting || Boolean(resubmittingId)}
-          className="flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-        >
-          <LogOut size={16} />
-          {signingOut ? 'Signing out...' : 'Sign out'}
-        </button>
-      </div>
     </div>
   )
 }

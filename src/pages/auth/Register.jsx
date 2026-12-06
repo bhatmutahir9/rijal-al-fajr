@@ -76,8 +76,6 @@ export default function Register() {
     setLoading(true)
 
     try {
-      // Create a new Supabase authentication account.
-      // The database trigger automatically creates the member profile.
       const { data, error: signUpError } = await signUp(
         email,
         password,
@@ -90,8 +88,6 @@ export default function Register() {
         throw new Error('Account creation failed. Please try again.')
       }
 
-      // If email confirmation is disabled, Supabase may create
-      // an active session immediately.
       if (data.session) {
         const { data: profile, error: profileError } =
           await supabase
@@ -115,7 +111,6 @@ export default function Register() {
         )
       }
 
-      // When email confirmation is enabled, show a confirmation message.
       setSuccess(true)
 
     } catch (err) {
@@ -138,32 +133,30 @@ export default function Register() {
   // Registration success screen
   if (success) {
     return (
-      <div className="min-h-screen bg-[#f7f8fa] flex items-center justify-center p-4">
-        <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl p-8 sm:p-12 text-center">
+      <div className="min-h-screen w-full bg-[#F7F8F5] flex items-center justify-center p-3 sm:p-6">
+        <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 sm:p-10 lg:p-12 text-center">
 
-          <div className="w-20 h-20 mx-auto rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 mb-7">
-            <CheckCircle2 size={42} />
+          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 mb-6">
+            <CheckCircle2 size={38} />
           </div>
 
-          <p className="text-[10px] font-bold tracking-[3px] text-[#a77d3e] mb-3">
-            REGISTRATION SUCCESSFUL
+          <p className="text-[10px] font-bold tracking-[3px] text-[#A17A35] mb-3">
+            ALHAMDULILLAH
           </p>
 
-          <h1 className="text-3xl font-bold text-[#14243c]">
-            Welcome to Rijal Al Fajr
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#123D2A]">
+            Registration successful
           </h1>
 
-          <p className="text-sm text-slate-500 leading-7 mt-5">
-            Your account has been created successfully.
-            Please check your email for a confirmation link
-            before signing in.
+          <p className="text-sm text-slate-500 leading-7 mt-4">
+            Please verify your email to sign in.
           </p>
 
-          <div className="mt-7 rounded-xl bg-slate-50 border border-slate-100 p-4 text-left">
+          <div className="mt-6 rounded-xl bg-[#F8FAF8] border border-slate-100 p-4 text-left">
             <div className="flex items-center gap-3">
-              <Mail className="text-[#a77d3e]" size={20} />
-              <div>
-                <p className="text-xs font-semibold text-[#14243c]">
+              <Mail className="text-[#A17A35] shrink-0" size={20} />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#123D2A]">
                   Confirmation email
                 </p>
                 <p className="text-xs text-slate-500 mt-1 break-all">
@@ -175,7 +168,7 @@ export default function Register() {
 
           <Link
             to="/login"
-            className="mt-8 w-full h-14 rounded-xl bg-[#142943] hover:bg-[#203c5e] text-white flex items-center justify-center gap-3 font-semibold text-sm transition-all"
+            className="mt-7 w-full min-h-13 sm:h-14 rounded-xl bg-[#123D2A] hover:bg-[#1B5139] text-white flex items-center justify-center gap-3 font-semibold text-sm transition-all"
           >
             Continue to login
             <ArrowRight size={18} />
@@ -187,20 +180,20 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] flex items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen w-full bg-[#F7F8F5] flex items-center justify-center p-3 sm:p-6">
 
-      <div className="w-full max-w-6xl bg-white rounded-2xl shadow-xl overflow-hidden grid md:grid-cols-2 min-h-[680px]">
+      <div className="w-full max-w-6xl bg-white rounded-2xl shadow-xl overflow-hidden grid md:grid-cols-2 min-h-0 md:min-h-[680px]">
 
         {/* LEFT BRANDING SECTION */}
 
-        <section className="relative hidden md:flex flex-col justify-between overflow-hidden bg-[#101e35] p-10 lg:p-14 text-white">
+        <section className="relative hidden md:flex flex-col justify-between overflow-hidden bg-[#123D2A] p-8 lg:p-14 text-white">
 
-          <div className="absolute -right-32 top-20 w-96 h-96 rounded-full border border-[#d5ad69]/15" />
-          <div className="absolute -right-20 top-32 w-72 h-72 rounded-full border border-[#d5ad69]/15" />
-          <div className="absolute -left-32 -bottom-40 w-96 h-96 rounded-full bg-[#d5ad69]/5 blur-3xl" />
+          <div className="absolute -right-32 top-20 w-96 h-96 rounded-full border border-[#D6B56D]/15" />
+          <div className="absolute -right-20 top-32 w-72 h-72 rounded-full border border-[#D6B56D]/15" />
+          <div className="absolute -left-32 -bottom-40 w-96 h-96 rounded-full bg-[#D6B56D]/5 blur-3xl" />
 
           <div className="relative z-10 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-xl border border-[#d5ad69]/60 flex items-center justify-center text-[#d5ad69]">
+            <div className="w-14 h-14 shrink-0 rounded-xl border border-[#D6B56D]/60 flex items-center justify-center text-[#D6B56D]">
               <ShieldCheck size={30} />
             </div>
 
@@ -208,108 +201,95 @@ export default function Register() {
               <h1 className="text-xl font-extrabold tracking-[3px]">
                 RIJAL AL FAJR
               </h1>
-              <p className="text-[9px] tracking-[2px] text-slate-400 mt-1">
-                MEMBERSHIP MANAGEMENT
+              <p className="text-[9px] tracking-[2px] text-[#C5D3CA] mt-1">
+                COMMUNITY & MEMBERSHIP
               </p>
             </div>
           </div>
 
-          <div className="relative z-10 max-w-md">
+          <div className="relative z-10 max-w-md my-12">
 
-            <div className="flex items-center gap-3 text-[#d5ad69] text-[10px] font-bold tracking-[3px] mb-7">
-              <span className="w-8 h-px bg-[#d5ad69]" />
-              BECOME A MEMBER
+            <div className="flex items-center gap-3 text-[#D6B56D] text-[10px] font-bold tracking-[3px] mb-7">
+              <span className="w-8 h-px bg-[#D6B56D]" />
+              BISMILLAH
             </div>
 
             <h2 className="text-4xl lg:text-5xl xl:text-6xl font-bold leading-[1.15] tracking-tight">
-              Be part of
-              <span className="block text-[#d5ad69] mt-2">
-                something greater.
+              One Ummah.
+              <span className="block text-[#D6B56D] mt-2">
+                One Brotherhood.
               </span>
             </h2>
 
-            <p className="text-slate-300 text-sm leading-8 mt-7 max-w-sm">
-              Join our community and become part of a
-              connected network built on participation,
-              responsibility and shared growth.
+            <p className="text-[#C5D3CA] text-sm leading-8 mt-7 max-w-sm">
+              Join a community rooted in faith, Amanah and Ukhuwwah.
             </p>
 
             <div className="mt-12 space-y-6">
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#d5ad69]">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#D6B56D]">
                   <UserRound size={19} />
                 </div>
 
-                <div>
-                  <p className="text-sm font-semibold">
-                    Personal Member Account
-                  </p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Your own secure member profile
-                  </p>
-                </div>
+                <p className="text-sm font-semibold">
+                  Brotherhood
+                </p>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#d5ad69]">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#D6B56D]">
                   <ShieldCheck size={19} />
                 </div>
 
-                <div>
-                  <p className="text-sm font-semibold">
-                    Protected Registration
-                  </p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Secure account creation and access
-                  </p>
-                </div>
+                <p className="text-sm font-semibold">
+                  Trust & Responsibility
+                </p>
               </div>
 
             </div>
           </div>
 
-          <div className="relative z-10 border-t border-white/10 pt-6 flex justify-between text-[9px] tracking-widest text-slate-400">
+          <div className="relative z-10 border-t border-white/10 pt-6 flex justify-between gap-3 text-[9px] tracking-widest text-[#B8C9BD]">
             <span>RIJAL AL FAJR</span>
-            <span>MEMBER REGISTRATION</span>
+            <span>UNITED IN BROTHERHOOD</span>
           </div>
 
         </section>
 
         {/* RIGHT REGISTRATION FORM */}
 
-        <section className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
+        <section className="flex flex-col justify-center p-5 sm:p-8 lg:p-12">
 
           {/* Mobile branding */}
-          <div className="md:hidden flex items-center gap-3 mb-10">
-            <div className="w-12 h-12 rounded-xl bg-[#101e35] flex items-center justify-center text-[#d5ad69]">
-              <ShieldCheck size={25} />
+          <div className="md:hidden flex items-center gap-3 mb-7 sm:mb-9">
+            <div className="w-11 h-11 shrink-0 rounded-xl bg-[#123D2A] flex items-center justify-center text-[#D6B56D]">
+              <ShieldCheck size={24} />
             </div>
 
             <div>
-              <h1 className="text-lg font-extrabold tracking-wider text-[#101e35]">
+              <h1 className="text-base sm:text-lg font-extrabold tracking-wider text-[#123D2A]">
                 RIJAL AL FAJR
               </h1>
               <p className="text-[9px] tracking-widest text-slate-500">
-                MEMBERSHIP MANAGEMENT
+                COMMUNITY & MEMBERSHIP
               </p>
             </div>
           </div>
 
           <div className="w-full max-w-md mx-auto">
 
-            <div className="mb-8">
-              <p className="text-[10px] font-bold tracking-[2px] text-[#a77d3e] mb-3">
-                MEMBER REGISTRATION
+            <div className="mb-6 sm:mb-8">
+              <p className="text-[10px] font-bold tracking-[2px] text-[#A17A35] mb-2">
+                BECOME A MEMBER
               </p>
 
-              <h2 className="text-3xl sm:text-4xl font-bold text-[#14243c] tracking-tight">
-                Create account
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#123D2A] tracking-tight">
+                Join Rijal Al Fajr
               </h2>
 
-              <p className="text-sm text-slate-500 leading-7 mt-3">
-                Enter your details to create your Rijal Al Fajr
-                member account.
+              <p className="text-sm text-slate-500 leading-6 mt-3">
+                Bismillah. Create your member account.
               </p>
             </div>
 
@@ -317,25 +297,25 @@ export default function Register() {
             {error && (
               <div
                 role="alert"
-                className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"
+                className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 sm:p-4 text-red-700"
               >
                 <AlertCircle size={19} className="shrink-0 mt-0.5" />
-                <p className="text-xs leading-6">{error}</p>
+                <p className="text-xs leading-6 break-words">{error}</p>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
 
               {/* Full name */}
               <div>
                 <label
                   htmlFor="fullName"
-                  className="block text-xs font-bold text-[#344258] mb-3"
+                  className="block text-xs font-bold text-[#344258] mb-2 sm:mb-3"
                 >
                   Full name
                 </label>
 
-                <div className="flex items-center gap-3 h-13 px-4 rounded-xl border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#b48a47] focus-within:ring-4 focus-within:ring-[#b48a47]/10 transition-all">
+                <div className="flex items-center gap-3 h-13 sm:h-14 px-3 sm:px-4 rounded-xl border border-slate-200 bg-[#F8FAF8] focus-within:bg-white focus-within:border-[#A17A35] focus-within:ring-4 focus-within:ring-[#D6B56D]/15 transition-all">
                   <UserRound size={19} className="text-slate-400 shrink-0" />
 
                   <input
@@ -349,7 +329,7 @@ export default function Register() {
                     minLength={3}
                     maxLength={100}
                     required
-                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#24344b] placeholder:text-slate-400"
+                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#243D30] placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -358,24 +338,24 @@ export default function Register() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-bold text-[#344258] mb-3"
+                  className="block text-xs font-bold text-[#344258] mb-2 sm:mb-3"
                 >
                   Email address
                 </label>
 
-                <div className="flex items-center gap-3 h-13 px-4 rounded-xl border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#b48a47] focus-within:ring-4 focus-within:ring-[#b48a47]/10 transition-all">
+                <div className="flex items-center gap-3 h-13 sm:h-14 px-3 sm:px-4 rounded-xl border border-slate-200 bg-[#F8FAF8] focus-within:bg-white focus-within:border-[#A17A35] focus-within:ring-4 focus-within:ring-[#D6B56D]/15 transition-all">
                   <Mail size={19} className="text-slate-400 shrink-0" />
 
                   <input
                     id="email"
                     type="email"
                     name="email"
-                    placeholder="Enter your email address"
+                    placeholder="Enter your email"
                     value={form.email}
                     onChange={handleChange}
                     autoComplete="email"
                     required
-                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#24344b] placeholder:text-slate-400"
+                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#243D30] placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -384,12 +364,12 @@ export default function Register() {
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-xs font-bold text-[#344258] mb-3"
+                  className="block text-xs font-bold text-[#344258] mb-2 sm:mb-3"
                 >
                   Password
                 </label>
 
-                <div className="flex items-center gap-3 h-13 px-4 rounded-xl border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#b48a47] focus-within:ring-4 focus-within:ring-[#b48a47]/10 transition-all">
+                <div className="flex items-center gap-3 h-13 sm:h-14 px-3 sm:px-4 rounded-xl border border-slate-200 bg-[#F8FAF8] focus-within:bg-white focus-within:border-[#A17A35] focus-within:ring-4 focus-within:ring-[#D6B56D]/15 transition-all">
                   <LockKeyhole size={19} className="text-slate-400 shrink-0" />
 
                   <input
@@ -402,13 +382,13 @@ export default function Register() {
                     autoComplete="new-password"
                     minLength={8}
                     required
-                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#24344b] placeholder:text-slate-400"
+                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#243D30] placeholder:text-slate-400"
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="text-slate-400 hover:text-[#a77d3e] transition-colors"
+                    className="shrink-0 text-slate-400 hover:text-[#A17A35] transition-colors"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -416,7 +396,7 @@ export default function Register() {
                 </div>
 
                 <p className="text-[10px] text-slate-400 mt-2">
-                  Use at least 8 characters.
+                  Minimum 8 characters.
                 </p>
               </div>
 
@@ -424,12 +404,12 @@ export default function Register() {
               <div>
                 <label
                   htmlFor="confirmPassword"
-                  className="block text-xs font-bold text-[#344258] mb-3"
+                  className="block text-xs font-bold text-[#344258] mb-2 sm:mb-3"
                 >
                   Confirm password
                 </label>
 
-                <div className="flex items-center gap-3 h-13 px-4 rounded-xl border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#b48a47] focus-within:ring-4 focus-within:ring-[#b48a47]/10 transition-all">
+                <div className="flex items-center gap-3 h-13 sm:h-14 px-3 sm:px-4 rounded-xl border border-slate-200 bg-[#F8FAF8] focus-within:bg-white focus-within:border-[#A17A35] focus-within:ring-4 focus-within:ring-[#D6B56D]/15 transition-all">
                   <LockKeyhole size={19} className="text-slate-400 shrink-0" />
 
                   <input
@@ -441,13 +421,13 @@ export default function Register() {
                     onChange={handleChange}
                     autoComplete="new-password"
                     required
-                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#24344b] placeholder:text-slate-400"
+                    className="w-full min-w-0 bg-transparent outline-none text-sm text-[#243D30] placeholder:text-slate-400"
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    className="text-slate-400 hover:text-[#a77d3e] transition-colors"
+                    className="shrink-0 text-slate-400 hover:text-[#A17A35] transition-colors"
                     aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                   >
                     {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -459,7 +439,7 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-14 rounded-xl bg-[#142943] hover:bg-[#203c5e] text-white flex items-center justify-center gap-3 font-semibold text-sm shadow-lg shadow-[#142943]/10 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
+                className="w-full min-h-13 sm:h-14 rounded-xl bg-[#123D2A] hover:bg-[#1B5139] text-white flex items-center justify-center gap-3 font-semibold text-sm shadow-lg shadow-[#123D2A]/10 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
               >
                 {loading ? (
                   <>
@@ -468,7 +448,7 @@ export default function Register() {
                   </>
                 ) : (
                   <>
-                    Create member account
+                    Create account
                     <ArrowRight size={19} />
                   </>
                 )}
@@ -476,23 +456,23 @@ export default function Register() {
 
             </form>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+            <div className="mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-100 text-center">
               <p className="text-xs text-slate-500">
-                Already have an account?
+                Already a member?
               </p>
 
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 mt-3 text-sm font-bold text-[#a77d3e] hover:text-[#142943] transition-colors"
+                className="inline-flex items-center justify-center gap-2 mt-3 text-sm font-bold text-[#A17A35] hover:text-[#123D2A] transition-colors"
               >
-                Sign in instead
+                Sign in
                 <ArrowRight size={16} />
               </Link>
             </div>
 
-            <div className="mt-7 flex justify-center items-center gap-2 text-[10px] text-slate-400">
+            <div className="mt-6 flex justify-center items-center gap-2 text-[10px] text-slate-400">
               <LockKeyhole size={13} />
-              Your information is protected and secure.
+              <span>Secure member registration</span>
             </div>
 
           </div>
